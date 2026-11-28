@@ -1,0 +1,12 @@
+# Scripts and confs run under bash (also inside the Linux container): they must
+# keep LF line endings even when checked out on Windows with core.autocrlf=true,
+# or bash fails with "$'\r': command not found".
+* text=auto eol=lf
+
+# Windows launcher: cmd.exe expects CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.gif binary

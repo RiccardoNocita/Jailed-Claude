@@ -32,7 +32,7 @@ Jailed Claude ready in your IDE
 
 Official support:
 
-- [IDE jetbrains](./ide/jetbrains.md) - All IDEs in the suite are supported.
+- [IDE jetbrains](./ide/jetbrains.md) - All IDEs in the suite are supported. On Windows, point the command executable at `jailed-claude.cmd` (see [Windows (WSL2)](#windows-wsl2)).
 - _Updating List ..._
 
 ## What it is (and isn't)
@@ -107,6 +107,24 @@ If `fzf` is missing, it also tries to install it with the system package manager
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RiccardoNocita/Jailed-Claude/master/install.sh | INSTALL_FZF=0 bash
 ```
+
+### Windows (WSL2)
+`jailed-claude` runs on Windows through **WSL2**: the jail, the profiles and every isolation mode work exactly as on Linux.
+
+1. Install WSL2 with a Linux distribution (e.g. `wsl --install -d Ubuntu`).
+2. Install **Docker Desktop** with the *WSL 2 backend* and enable *Settings → Resources → WSL integration* for your distribution (or install Docker Engine directly inside the distribution).
+3. Open the WSL shell and run the one-liner above.
+4. *(optional)* To launch it from PowerShell, cmd or a Windows IDE, copy the launcher into a folder on your Windows `PATH`:
+   ```bash
+   cp ~/.local/share/jailed-claude/jailed-claude.cmd /mnt/c/Users/<you>/bin/
+   ```
+   `jailed-claude.cmd` forwards every argument to `jailed-claude` inside WSL, using the current Windows directory as the working dir (`C:\work\proj` → `/mnt/c/work/proj`). Set `JAILED_WSL_DISTRO` to use a non-default distribution.
+
+Notes:
+- Projects on Windows drives (`/mnt/c/...`) work but file access is slow: keep them in the WSL filesystem (e.g. `~/projects`) when you can. Projects inside the WSL filesystem must be launched from a WSL shell (`cmd.exe` cannot start in a `\\wsl.localhost\...` path).
+- A Windows drive root (`/mnt/c`) and the Windows system dir are refused as working dir.
+- Clone with LF line endings (enforced by `.gitattributes`); under WSL, `conf/*.conf` files saved with CRLF (e.g. from Notepad) are handled.
+- All of the above is active only when WSL is detected: on Linux and macOS nothing changes.
 
 ## Usage
 
@@ -234,6 +252,7 @@ jailed-claude/
 ├── Dockerfile.jailed-claude   # sandbox image definition
 ├── strict-init.sh             # --strict sidecar init (nftables egress pinning)
 ├── install.sh                 # remote installer (curl | bash)
+├── jailed-claude.cmd          # Windows launcher (runs jailed-claude in WSL2)
 ├── conf/
 │   ├── default.conf           # stock Claude Code (no env vars)
 │   └── local.conf             # example local-gateway profile

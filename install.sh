@@ -42,6 +42,13 @@ esac
 
 # Repo paths (relative to repo root) that are required to run:
 REQUIRED_FILES=("jailed-claude" "Dockerfile.jailed-claude" "strict-init.sh")  # mandatory
+
+# WSL2 (Windows): also install the Windows launcher
+IS_WSL=0
+if [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/version 2>/dev/null; then
+  IS_WSL=1
+  REQUIRED_FILES+=("jailed-claude.cmd")
+fi
 REQUIRED_DIRS=("conf")                                       # merged, user additions kept
 
 TARBALL_URL="https://github.com/${REPO}/archive/refs/heads/${BRANCH}.tar.gz"
@@ -169,3 +176,11 @@ fi
 echo ""
 echo "Done. Open a new shell (or: source ${rcfile:-~/.bashrc}) and run:"
 echo "    $CMD_NAME"
+
+# ================= WSL2: Windows launcher hint =================
+if [[ "$IS_WSL" == "1" ]]; then
+  echo ""
+  echo ">> WSL detected. To launch it from Windows (PowerShell, cmd, IDE), copy the launcher"
+  echo ">> into a folder on your Windows PATH, e.g.:"
+  echo "    cp \"$INSTALL_DIR/jailed-claude.cmd\" /mnt/c/Users/<you>/bin/"
+fi
